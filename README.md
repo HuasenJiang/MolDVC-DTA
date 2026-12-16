@@ -2,7 +2,13 @@
 
 The project source is in [`MolDVC-DTA-main/`](MolDVC-DTA-main/).
 
-The 2026-11-10 training-code snapshot contains these author-designated entry points:
+The repository includes the original MolDVC-DTA training code, model, local
+dependencies and [processed inputs with labels](MolDVC-DTA-main/data/) for
+Davis, KIBA, Human CPI, LBA30 and LBA60. For LBA, use the
+[unpacking and training instructions](#running-lba30-and-lba60).
+Obtain [PDBbind v2020](https://www.pdbbind-plus.org.cn/download) separately.
+
+The original training entry points are:
 
 - `training_for_DTA.py`: Davis and KIBA affinity prediction.
 - `training_for_DTA_LBA.py`: LBA30 and LBA60 affinity prediction.
@@ -14,11 +20,12 @@ See the [current training instructions](MolDVC-DTA-main/README.md),
 [dependency notes](MolDVC-DTA-main/ENVIRONMENT.md), and
 [snapshot limitations](MolDVC-DTA-main/KNOWN_LIMITATIONS.md).
 
-The snapshot preserves the selected local source files byte for byte; it is not a
-new training run or a claim that all manuscript results have been reproduced.
-Dataset files, feature caches, and model weights are not included in the dedicated
-source ZIP. The author-designated Davis checkpoint is distributed separately
-as described below. No KIBA checkpoint is distributed in the current branch.
+The original source ZIP is code-only. Clone the repository for the inputs
+described below. These original trainers use test performance for checkpoint
+selection. They are not the separate validation-selected, parameter-matched
+experiments. See [KNOWN_LIMITATIONS.md](MolDVC-DTA-main/KNOWN_LIMITATIONS.md)
+for the behavior of the original code. Its statements about missing data
+refer to the historical source archive, not the current data directory.
 
 On GitHub, the dedicated source archive is in [`code_snapshots/`](code_snapshots/).
 The snapshot manifest, verification report, and SHA-256 checksums are under
@@ -64,11 +71,10 @@ location for the newly published model.
 
 ## Data Availability
 
-Public benchmark inputs should be obtained from the upstream providers below,
-rather than from a duplicate upload in this repository. These links identify
-source datasets; they do not by themselves specify this study's processed inputs,
-cold-start partitions, or Human cross-validation folds. See the
-[required file layout](MolDVC-DTA-main/DATA_LAYOUT.md) before running a trainer.
+Use the study's [processed inputs and split files](#processed-representations-and-splits)
+to rerun the original trainers. The upstream links below provide context and
+access to the underlying benchmarks, not a replacement for the study splits.
+See the [required file layout](MolDVC-DTA-main/DATA_LAYOUT.md).
 
 ### Public Benchmark Downloads
 
@@ -86,20 +92,18 @@ MIT license. Cite the original datasets and the upstream distribution used.
 
 ### Processed Representations And Splits
 
-The authors provide the following processed representations separately from the
-2026-11-10 code-only ZIP. The six files are byte-for-byte copies of
-`mol_data_M.pkl` and `pro_data_M.pkl` from the corresponding local dataset folders;
-they have not been regenerated, deserialized, or modified for this release.
-The 14 original CSV files read by the current default training entry points are
-also provided: one train/test pair each for Davis and KIBA, and five pairs for
-Human. CSV bytes and line endings are preserved. Only KIBA's large training CSV
-is stored using lossless gzip compression; decompress it before training.
+Each dataset folder contains two feature caches and labelled CSVs. The
+`affinity` column stores continuous scores for regression and binary labels
+for Human CPI. KIBA's training CSV and the LBA caches are stored with lossless
+gzip compression. Decompress these files before running the trainers.
 
-| Dataset | Molecular representation | Protein representation | Training/test splits |
+| Dataset | Molecular representation | Protein representation | Labelled splits |
 | --- | --- | --- | --- |
 | Davis | [mol_data_M.pkl](MolDVC-DTA-main/data/davis/mol_data_M.pkl) | [pro_data_M.pkl](MolDVC-DTA-main/data/davis/pro_data_M.pkl) | [train.csv](MolDVC-DTA-main/data/davis/train.csv) / [test.csv](MolDVC-DTA-main/data/davis/test.csv) |
 | KIBA | [mol_data_M.pkl](MolDVC-DTA-main/data/kiba/mol_data_M.pkl) | [pro_data_M.pkl](MolDVC-DTA-main/data/kiba/pro_data_M.pkl) | [train.csv.gz](MolDVC-DTA-main/data/kiba/train.csv.gz) / [test.csv](MolDVC-DTA-main/data/kiba/test.csv) |
 | Human CPI | [mol_data_M.pkl](MolDVC-DTA-main/data/Human/mol_data_M.pkl) | [pro_data_M.pkl](MolDVC-DTA-main/data/Human/pro_data_M.pkl) | [All five train/test fold pairs](MolDVC-DTA-main/data/Human/) |
+| LBA30 | [mol_data_M.pkl.gz](MolDVC-DTA-main/data/LBA30/mol_data_M.pkl.gz) | [pro_data_M.pkl.gz](MolDVC-DTA-main/data/LBA30/pro_data_M.pkl.gz) | [train.csv](MolDVC-DTA-main/data/LBA30/train.csv) / [valid.csv](MolDVC-DTA-main/data/LBA30/valid.csv) / [test.csv](MolDVC-DTA-main/data/LBA30/test.csv) |
+| LBA60 | [mol_data_M.pkl.gz](MolDVC-DTA-main/data/LBA60/mol_data_M.pkl.gz) | [pro_data_M.pkl.gz](MolDVC-DTA-main/data/LBA60/pro_data_M.pkl.gz) | [train.csv](MolDVC-DTA-main/data/LBA60/train.csv) / [valid.csv](MolDVC-DTA-main/data/LBA60/valid.csv) / [test.csv](MolDVC-DTA-main/data/LBA60/test.csv) |
 
 Keep these filenames under `MolDVC-DTA-main/data/<dataset>/` when downloading
 individual files. A normal repository clone also retrieves them. See the
@@ -125,23 +129,45 @@ use a compatible PyTorch/PyG environment. Only deserialize trusted pickle files,
 since loading a pickle can execute code. Byte checksums establish file integrity,
 not a new validation of training results or all feature-key coverage.
 
-PDBbind, LBA30, and LBA60 feature caches are intentionally excluded from this
-release, as confirmed by the author pending redistribution-permission review.
+### Running LBA30 and LBA60
+
+From `MolDVC-DTA-main/`, verify the [data checksums](MolDVC-DTA-main/data/README.md)
+and run the following commands. The first command is needed only once.
+The unpacked cache names are the same as for Davis.
+
+```bash
+gzip -dk data/LBA30/*.pkl.gz data/LBA60/*.pkl.gz
+python training_for_DTA_LBA.py --dataset LBA30 --device 0 --num_workers 0 --epochs 2000 --batch 512 --LR 0.0001
+python training_for_DTA_LBA.py --dataset LBA60 --device 0 --num_workers 0 --epochs 2000 --batch 512 --LR 0.0001
+```
+
+| Setting | Train | Validation | Test | Total |
+| --- | ---: | ---: | ---: | ---: |
+| LBA30 | 3,507 | 466 | 490 | 4,463 |
+| LBA60 | 3,563 | 448 | 452 | 4,463 |
+
+The two settings use the same complexes and feature dictionaries but different
+split assignments. LBA uses complex IDs, not SMILES/protein strings, as lookup
+keys. Each CSV contains `num`, `id` and `affinity`. Both caches cover all
+three splits. The original trainer consumes only `train.csv` and `test.csv`;
+including `valid.csv` does not change its selection rule. Do not run the
+raw preprocessing scripts over these files. Dataset attribution, processing
+details and the scope of the rerun checks are in the
+[data notes](MolDVC-DTA-main/data/README.md#lba30-and-lba60).
 
 ### Provider-Managed Data
 
 | Resource | Official access | Access and version notes |
 | --- | --- | --- |
-| PDBbind v2020 | [PDBbind official platform](https://www.pdbbind-plus.org.cn/); [license agreement](https://www.pdbbind-plus.org.cn/licenseagreement) | Obtain the study's v2020 release under the applicable provider agreement. Do not silently replace it with a newer release. This study uses a 14,127-sample subset, not the entire database. |
+| PDBbind v2020 | [Official download page](https://www.pdbbind-plus.org.cn/download) and [licence](https://www.pdbbind-plus.org.cn/licenseagreement) | Select **PDBbind v2020** (not the reprocessed **v2020.R1** demo), then **Index files** and **Protein-ligand complexes: The general set minus refined set** (14,127 complexes). Registration and acceptance of the provider's terms may be required. |
 | DrugBank approved-drug screening library | [DrugBank releases](https://go.drugbank.com/releases); [academic access](https://go.drugbank.com/academic_research); [license FAQ](https://dev.drugbank.com/guides/faqs) | The study screened 2,639 drugs against 88 eligible targets. Confirm the historical source release and its license. The official download page reported academic downloads temporarily paused when checked on 2026-11-16; these are not currently advertised here as anonymous direct downloads. |
 
-PDBbind structures, affinity labels, DrugBank source exports, and feature caches
-derived from them are not redistributed in the new research-output archive while
-their applicable redistribution permissions remain unconfirmed. The same review
-applies to modified LBA data. A conversion to CSV, pickle, or feature tensors does
-not replace the upstream license. Protein accessions can be resolved through
-[UniProt](https://www.uniprot.org/); receptor structures used for docking must
-additionally be identified by their actual source and structure version.
+The separate PDBbind benchmark and DrugBank source files are not mirrored
+here. The PDBbind download provides the upstream structures and labels, not
+the authors' train/test files. The LBA release covers only the processed
+representations, labels and split assignments for LBA30 and LBA60, not raw
+PDBbind structures. Third-party data are not relicensed under the software
+MIT license.
 
 ### Study-Generated Outputs And Zenodo
 

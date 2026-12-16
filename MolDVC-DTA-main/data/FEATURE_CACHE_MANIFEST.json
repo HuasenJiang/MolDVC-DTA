@@ -1,25 +1,23 @@
 {
-  "release_date": "2026-11-16",
+  "release_date": "2026-12-16",
   "repository": "https://github.com/HuasenJiang/MolDVC-DTA",
-  "scope": "Processed features and the split CSVs consumed by the current default training entry points",
+  "scope": "Study inputs for the original MolDVC-DTA training entry points. LBA caches additionally cover validation IDs.",
   "datasets_included": [
     "davis",
     "kiba",
-    "Human"
-  ],
-  "datasets_excluded": [
-    "PDBbind",
+    "Human",
     "LBA30",
     "LBA60"
   ],
-  "exclusion_reason": "Author confirmed not to upload pending redistribution permission review",
-  "file_count": 20,
-  "feature_pickle_count": 6,
-  "split_csv_count": 14,
-  "total_bytes": 183141763,
-  "uncompressed_input_total_bytes": 226771669,
-  "preprocessing_training_or_inference_performed": false,
-  "pickle_deserialization_performed": false,
+  "datasets_excluded": [
+    "PDBbind"
+  ],
+  "file_count": 30,
+  "feature_pickle_count": 10,
+  "split_csv_count": 20,
+  "total_bytes": 194679493,
+  "uncompressed_input_total_bytes": 512863091,
+  "lba_data_notes": "See README.md for split counts, label fields and assembly of the two identical complete feature dictionaries.",
   "files": [
     {
       "dataset": "davis",
@@ -330,6 +328,162 @@
         "affinity"
       ],
       "rows": 1165
+    },
+    {
+      "dataset": "LBA30",
+      "filename": "train.csv",
+      "repository_path": "MolDVC-DTA-main/data/LBA30/train.csv",
+      "bytes": 50954,
+      "sha256": "d9c22ae9181d3acb3519d3049f3b9b274d0862a886dcd01f26de913c620cdad6",
+      "git_blob_sha1": "491142e385f340a95c4c6c0fe67e5c4350e8a165",
+      "kind": "split_csv",
+      "columns": [
+        "num",
+        "id",
+        "affinity"
+      ],
+      "rows": 3507,
+      "original_bytes_preserved": true
+    },
+    {
+      "dataset": "LBA30",
+      "filename": "valid.csv",
+      "repository_path": "MolDVC-DTA-main/data/LBA30/valid.csv",
+      "bytes": 6352,
+      "sha256": "d0e611a30ef3652d08ec1d528722c14e09d9178209a325e2c130d1eda7926f0b",
+      "git_blob_sha1": "550fdefa46979dec9d253e2a5ee75acd895ee334",
+      "kind": "split_csv",
+      "columns": [
+        "num",
+        "id",
+        "affinity"
+      ],
+      "rows": 466,
+      "original_bytes_preserved": true
+    },
+    {
+      "dataset": "LBA30",
+      "filename": "test.csv",
+      "repository_path": "MolDVC-DTA-main/data/LBA30/test.csv",
+      "bytes": 6675,
+      "sha256": "854b4c41ee2b56706e161030879317ba22b3074424ed90926a5aab780382b179",
+      "git_blob_sha1": "6eb44d09c5c99a8561d494385cef59520bbc34af",
+      "kind": "split_csv",
+      "columns": [
+        "num",
+        "id",
+        "affinity"
+      ],
+      "rows": 490,
+      "original_bytes_preserved": true
+    },
+    {
+      "dataset": "LBA30",
+      "filename": "mol_data_M.pkl.gz",
+      "repository_path": "MolDVC-DTA-main/data/LBA30/mol_data_M.pkl.gz",
+      "bytes": 4577200,
+      "sha256": "9f6d1f7eaf1b84fcd9dc3c7709c15f5881698ce733868099d6690266dc3971a1",
+      "git_blob_sha1": "2300410e471729e9623f017a8190614d1f4d88cb",
+      "kind": "feature_pickle",
+      "storage_encoding": "gzip",
+      "unpacked_filename": "mol_data_M.pkl",
+      "complexes": 4463,
+      "source_sha256": "4b5a5df5cf86ec3c928af273ccebebeb6de4fcc86eb7136999974d4fe231a225",
+      "source_bytes": 98775740,
+      "decompression_sha256_verified": true
+    },
+    {
+      "dataset": "LBA30",
+      "filename": "pro_data_M.pkl.gz",
+      "repository_path": "MolDVC-DTA-main/data/LBA30/pro_data_M.pkl.gz",
+      "bytes": 1127656,
+      "sha256": "de41df4cb39cab8852c72d7b71e948f9675b5482ddc8befc568f5c7261897a13",
+      "git_blob_sha1": "3ad0ce194aba1338145a9571166a0ab40f46117e",
+      "kind": "feature_pickle",
+      "storage_encoding": "gzip",
+      "unpacked_filename": "pro_data_M.pkl",
+      "complexes": 4463,
+      "source_sha256": "38d37a36548814128185a405e393588b0c6111b0f5e73bdfb00cbed08d84cf4a",
+      "source_bytes": 44205962,
+      "decompression_sha256_verified": true
+    },
+    {
+      "dataset": "LBA60",
+      "filename": "train.csv",
+      "repository_path": "MolDVC-DTA-main/data/LBA60/train.csv",
+      "bytes": 51778,
+      "sha256": "33f4fd55f6c97a3ebb35ab671ecfa610afca6a7aaecd833f82e3fe7378f8ec7b",
+      "git_blob_sha1": "8b2a40a6947c6b717e5ff83fcf860a3d8d7a6aa3",
+      "kind": "split_csv",
+      "columns": [
+        "num",
+        "id",
+        "affinity"
+      ],
+      "rows": 3563,
+      "original_bytes_preserved": true
+    },
+    {
+      "dataset": "LBA60",
+      "filename": "valid.csv",
+      "repository_path": "MolDVC-DTA-main/data/LBA60/valid.csv",
+      "bytes": 6093,
+      "sha256": "534ee6594051e4d2787bedb78a3c01bef566d3d4111b731869aab4a7ec96f618",
+      "git_blob_sha1": "ac084ab3a49d21259059ceef8df3cf0e0683f1b6",
+      "kind": "split_csv",
+      "columns": [
+        "num",
+        "id",
+        "affinity"
+      ],
+      "rows": 448,
+      "original_bytes_preserved": true
+    },
+    {
+      "dataset": "LBA60",
+      "filename": "test.csv",
+      "repository_path": "MolDVC-DTA-main/data/LBA60/test.csv",
+      "bytes": 6166,
+      "sha256": "2fbc99e5e440987b82d4eaedd6346113bb746b25051cd76c3c8169151761cecd",
+      "git_blob_sha1": "467ff0ae8c44fb429ed58f7453e839ba04b98e4f",
+      "kind": "split_csv",
+      "columns": [
+        "num",
+        "id",
+        "affinity"
+      ],
+      "rows": 452,
+      "original_bytes_preserved": true
+    },
+    {
+      "dataset": "LBA60",
+      "filename": "mol_data_M.pkl.gz",
+      "repository_path": "MolDVC-DTA-main/data/LBA60/mol_data_M.pkl.gz",
+      "bytes": 4577200,
+      "sha256": "9f6d1f7eaf1b84fcd9dc3c7709c15f5881698ce733868099d6690266dc3971a1",
+      "git_blob_sha1": "2300410e471729e9623f017a8190614d1f4d88cb",
+      "kind": "feature_pickle",
+      "storage_encoding": "gzip",
+      "unpacked_filename": "mol_data_M.pkl",
+      "complexes": 4463,
+      "source_sha256": "4b5a5df5cf86ec3c928af273ccebebeb6de4fcc86eb7136999974d4fe231a225",
+      "source_bytes": 98775740,
+      "decompression_sha256_verified": true
+    },
+    {
+      "dataset": "LBA60",
+      "filename": "pro_data_M.pkl.gz",
+      "repository_path": "MolDVC-DTA-main/data/LBA60/pro_data_M.pkl.gz",
+      "bytes": 1127656,
+      "sha256": "de41df4cb39cab8852c72d7b71e948f9675b5482ddc8befc568f5c7261897a13",
+      "git_blob_sha1": "3ad0ce194aba1338145a9571166a0ab40f46117e",
+      "kind": "feature_pickle",
+      "storage_encoding": "gzip",
+      "unpacked_filename": "pro_data_M.pkl",
+      "complexes": 4463,
+      "source_sha256": "38d37a36548814128185a405e393588b0c6111b0f5e73bdfb00cbed08d84cf4a",
+      "source_bytes": 44205962,
+      "decompression_sha256_verified": true
     }
   ]
 }
