@@ -1,27 +1,20 @@
 # Reproducibility notes
 
-The original source ZIP contains code only. The repository also provides
-[processed features, labelled samples and splits](data/) for Davis, KIBA,
-Human (five folds), LBA30 and LBA60, plus a [Davis checkpoint](../README.md#pretrained-davis-checkpoint).
-See the [data guide](data/README.md) for unpacking instructions and the
-[checks performed](data/README.md#checks-performed).
+- **Repeated predictions.** Feature perturbations remain active in `model.eval()`.
+  We evaluated the [released Davis checkpoint](../README.md#pretrained-davis-checkpoint)
+  20 times on all 5,010 test records, varying only the inference seed
+  (1000-1019, CPU, batch size 1,024, fixed record order). Test MSE ranged
+  from 0.204848 to 0.204871 and the concordance index (CI) from 0.901936 to
+  0.901954. Both metrics varied by less than 0.0001 across repeated evaluations
+  of the same model.
 
-## Interpreting the original results
-
-- **Checkpoint selection.** The original regression scripts select the epoch
-  with the lowest test MSE or RMSE. The Human script uses the highest test-fold
-  AUROC. Because the test scores guide selection, they may be optimistic.
-- **Repeated predictions.** Feature perturbations remain active in
-  `model.eval()`, so predictions can vary between runs.
-- **Benchmark splits.** The original training and test files share some
-  identical SMILES and protein sequence pairs (577 on Davis and 139 on KIBA).
-  These splits therefore include both seen and unseen pairs.
-
-## Working with the code
-
-- **Batching.** The loader uses PyG `Data` objects. Check that
-  `line_graph_edge_index` uses directed bond counts for offsets. Using atom
-  counts instead can link bonds from different molecules in a batch.
-- **Preprocessing.** The supplied features are ready to use after unpacking.
-  If rebuilding them, adjust local paths and use a separate output directory
-  because LBA preprocessing can replace feature files and filter split CSVs.
+- **Benchmark splits.** The training and test files share 577 distinct
+  SMILES and protein sequence pairs on Davis and 139 on KIBA. Scoring only
+  the 4,081 Davis test records with pairs absent from training gave a mean CI
+  of 0.897 and MSE of 0.178, compared with 0.902 and 0.205 on the full test set.
+  We used the same predictions for both calculations. The manuscript also
+  evaluates unseen drugs, unseen targets and both together on Davis (Table 5),
+  and protein sequence identity thresholds of 30% and 60% on LBA (Table 3).
+  MolDVC-DTA achieved the lowest mean MSE in all three Davis cold-start
+  settings, the lowest mean RMSE on LBA30 and the highest mean Pearson
+  correlation on LBA60 among the methods compared.

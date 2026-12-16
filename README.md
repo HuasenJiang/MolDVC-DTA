@@ -18,14 +18,23 @@ The original training entry points are:
 See the [current training instructions](MolDVC-DTA-main/README.md),
 [data requirements](MolDVC-DTA-main/DATA_LAYOUT.md),
 [dependency notes](MolDVC-DTA-main/ENVIRONMENT.md), and
-[snapshot limitations](MolDVC-DTA-main/KNOWN_LIMITATIONS.md).
+[prediction stability and benchmark splits](MolDVC-DTA-main/KNOWN_LIMITATIONS.md).
 
-The original source ZIP is code-only. Clone the repository for the inputs
-described below. These original trainers use test performance for checkpoint
-selection. They are not the separate validation-selected, parameter-matched
-experiments. See [KNOWN_LIMITATIONS.md](MolDVC-DTA-main/KNOWN_LIMITATIONS.md)
-for the behavior of the original code. Its statements about missing data
-refer to the historical source archive, not the current data directory.
+The original source ZIP contains code only. Clone the repository for the
+processed inputs described below. For raw-data preparation, see the
+[preprocessing notes](MolDVC-DTA-main/README.md#preprocessing).
+
+### Original training and evaluation protocol
+
+The original regression scripts select checkpoints by test MSE or RMSE.
+The Human script uses test-fold AUROC. Selection on test performance can
+lead to optimistic estimates. The parameter-matched comparisons described
+in the response letter used validation MSE instead and are separate from
+these original training scripts.
+
+The loader constructs PyG `Data` objects. When batching molecules, check
+that offsets for `line_graph_edge_index` use the number of directed bonds.
+Offsets based on atom counts can connect bonds across molecules.
 
 On GitHub, the dedicated source archive is in [`code_snapshots/`](code_snapshots/).
 The snapshot manifest, verification report, and SHA-256 checksums are under
