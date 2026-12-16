@@ -1,30 +1,27 @@
-# Snapshot Behavior And Unverified Items
+# Reproducibility notes
 
-This package intentionally preserves the selected current source. Packaging did
-not correct its evaluation protocol or change model behavior.
+The original source ZIP contains code only. The repository also provides
+[processed features, labelled samples and splits](data/) for Davis, KIBA,
+Human (five folds), LBA30 and LBA60, plus a [Davis checkpoint](../README.md#pretrained-davis-checkpoint).
+See the [data guide](data/README.md) for unpacking instructions and the
+[checks performed](data/README.md#checks-performed).
 
-1. The regression trainers evaluate `test.csv` each epoch and select checkpoints
-   by test MSE or test RMSE. The CPI trainer selects by the supplied outer test
-   fold's AUROC. These are not validation-only selection procedures; unchanged
-   scores must not be described as independently selected held-out test results.
-2. Explicit feature-noise sampling remains active in `model.eval()`. Dropout is
-   disabled, but evaluations can still vary. These entry points do not provide a
-   documented fixed-seed or Monte Carlo inference protocol.
-3. The data loader constructs ordinary PyG `Data` objects. Correct offsetting of
-   `line_graph_edge_index` across molecules needs verification in the actual PyG
-   runtime; merely importing `CustomData` does not establish that its batching
-   override is used by the reconstructed samples.
-4. Prepared datasets, split IDs, feature caches, checkpoints, and their provenance
-   are not included in this source-only archive. Data coverage, cross-split
-   overlap, official benchmark versions, and labels need separate verification.
-5. Preprocessing contains original machine-specific data paths. They were retained
-   to preserve the author's source; they are not portable download locations.
-   LBA preprocessing can overwrite feature caches and filter split CSVs.
-6. Syntax and checksum checks are not dependency, training, performance, or
-   checkpoint-compatibility tests. Existing weights retained in the GitHub
-   repository have not been matched to this snapshot by this packaging step.
+## Interpreting the original results
 
-These limitations should be resolved or disclosed as appropriate before making
-new reproducibility or comparative-performance claims. This release does not
-claim that the above issues affected every historical experiment or quantify
-their effect on any manuscript result.
+- **Checkpoint selection.** The original regression scripts select the epoch
+  with the lowest test MSE or RMSE. The Human script uses the highest test-fold
+  AUROC. Because the test scores guide selection, they may be optimistic.
+- **Repeated predictions.** Feature perturbations remain active in
+  `model.eval()`, so predictions can vary between runs.
+- **Benchmark splits.** The original training and test files share some
+  identical SMILES and protein sequence pairs (577 on Davis and 139 on KIBA).
+  These splits therefore include both seen and unseen pairs.
+
+## Working with the code
+
+- **Batching.** The loader uses PyG `Data` objects. Check that
+  `line_graph_edge_index` uses directed bond counts for offsets. Using atom
+  counts instead can link bonds from different molecules in a batch.
+- **Preprocessing.** The supplied features are ready to use after unpacking.
+  If rebuilding them, adjust local paths and use a separate output directory
+  because LBA preprocessing can replace feature files and filter split CSVs.
